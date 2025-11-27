@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  date        DateTime
+  amount      Float
+  description String
+  merchant    String?
+  category    String   // Foreign key to Category.id
+  type        String   // 'income' | 'expense'
+  source      String?
+  isAnomaly   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   // 'income' | 'expense'
+  color     String?
+  keywords  String?  // Stored as JSON string or comma-separated
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Budget {
+  id         String   @id @default(uuid())
+  categoryId String   @unique // One budget per category for now
+  limit      Float
+  period     String   @default("monthly")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
